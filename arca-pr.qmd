@@ -1,0 +1,295 @@
+---
+title: "Sara Dataset Analysis"
+format: 
+  html:
+    css: custom.css
+    toc: true
+    toc-title: Table of contents
+    toc-location: left
+    number-sections: true
+    embed-resources: true #to have an automomous file outside of the folder
+execute: #specify default cunck settings
+  cache: true #smth ab storing the cache and change of code chunks 
+  results: hide
+  message: false
+  warning: false
+  echo: false #does not show code chunks as default
+  # code-fold: true - shows a pop up window with a code
+bibliography: "references.bib"
+csl: apa.csl
+author: Marian Batsuro
+---
+## Descriptive Statistics
+
+```{r}
+#just seeing how many people there are
+#| results: hide
+#| echo: false
+#| include: false
+library(readxl)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+sara <- read_excel("Sara_dataset.xls")
+part <- nrow(sara)
+```
+
+This report presents an exploratory and statistical analysis of the **Sara dataset** ($N$ = `r part` participants across 13 variables). The first section examines sample demographics (gender, academic major, and experimental condition assignment) alongside summary statistics for numeric measures of math phobia, prior math coursework, quiz performance, heart rate, and anxiety.\
+The second section evaluates the relationship between math phobia and statistics quiz performance while controlling for prior mathematical background.
+
+```{r}
+
+#preparing data for graphs
+
+#| label: setup
+#| include: false
+#| echo: false
+
+library(readxl)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+
+sara <- read_excel("Sara_dataset.xls") %>%
+  mutate(
+    gender = factor(gender, levels = c(1, 2), labels = c("Female", "Male")),
+    major  = factor(
+      major,
+      levels = 1:5,
+      labels = c("Psychology", "Medicine", "Biology", "Sociology", "Economics")
+    ),
+    cond   = factor(cond, levels = 1:4, labels = paste("Condition", 1:4))
+  )
+
+
+make_desc_table <- function(df) {
+  num_vars <- df %>% select(where(is.numeric))
+  
+  data.frame(
+    Variable = names(num_vars),
+    N        = sapply(num_vars, function(x) sum(!is.na(x))),
+    Missing  = sapply(num_vars, function(x) sum(is.na(x))),
+    Mean     = round(sapply(num_vars, mean, na.rm = TRUE), 2),
+    SD       = round(sapply(num_vars, sd, na.rm = TRUE), 2),
+    Median   = round(sapply(num_vars, median, na.rm = TRUE), 2),
+    Min      = sapply(num_vars, min, na.rm = TRUE),
+    Max      = sapply(num_vars, max, na.rm = TRUE),
+    row.names = NULL
+  )
+}
+```
+
+### Proportion of Male and Female Participants
+
+```{r}
+#| label: fig-gender-only
+#| fig-cap: "Proportion of Male and Female Participants"
+
+sara %>%
+  count(gender) %>%
+  mutate(prop = n / sum(n)) %>%
+  ggplot(aes(x = gender, y = prop, fill = gender)) +
+  geom_col(width = 0.5, show.legend = FALSE) +
+  geom_text(aes(label = scales::percent(prop, accuracy = 0.1)), vjust = -0.5) +
+  scale_y_continuous(labels = scales::percent_format(), limits = c(0, 0.7)) +
+  scale_fill_manual(values = c("Female" = "#E07A5F", "Male" = "#3D405B")) +
+  labs(
+    title = "Participant Distribution by Gender",
+    x = "Gender",
+    y = "Proportion of Participants"
+  ) +
+  theme_minimal()
+```
+
+As shown in @fig-gender-only, the sample consists of 57.0% female ($n = 57$) and 43.0% male ($n = 43$) participants, providing a reasonably balanced gender distribution across the study.
+
+### Proportions of Majors by Gender
+
+```{r}
+#| label: fig-major-gender
+#| fig-cap: "Proportion of Majors Split by Gender"
+
+sara %>%
+  count(major, gender) %>%
+  mutate(prop = n / sum(n)) %>%
+  ggplot(aes(x = major, y = prop, fill = gender)) +
+  geom_col(position = "dodge", width = 0.7) +
+  geom_text(
+    aes(label = scales::percent(prop, accuracy = 0.1)),
+    position = position_dodge(width = 0.7),
+    vjust = -0.5,
+    size = 3
+  ) +
+  scale_y_continuous(labels = scales::percent_format(), limits = c(0, 0.25)) +
+  scale_fill_manual(values = c("Female" = "#E07A5F", "Male" = "#3D405B")) +
+  labs(
+    title = "Proportion of Participants Across Majors by Gender",
+    x = "Academic Major",
+    y = "Proportion of Total Sample",
+    fill = "Gender"
+  ) +
+  theme_minimal()
+```
+
+@fig-major-gender illustrates the distribution of participants across the five academic majors split by gender. Psychology represents the largest share of the sample (29.0%), followed by Medicine (25.0%), Biology (21.0%), Sociology (15.0%), and Economics (10.0%), with both male and female students represented in every discipline.
+
+### Descriptive Statistics for All Participants
+
+```{r}
+#| label: tbl-desc-all
+#| tbl-cap: "Descriptive Statistics for All Participants (N = 100)"
+
+make_desc_table(sara) %>%
+  kable()
+```
+
+::::: columns
+::: {.column width="50%"}
+```{r}
+#| label: tbl-desc-male
+#| tbl-cap: "Descriptive Statistics Filtered for Male Participants"
+
+sara %>%
+  filter(gender == "Male") %>%
+  make_desc_table() %>%
+  kable()
+```
+:::
+
+::: {.column width="50%"}
+```{r}
+#| label: tbl-desc-female
+#| tbl-cap: "Descriptive Statistics Filtered for Female Participants"
+
+sara %>%
+  filter(gender == "Female") %>%
+  make_desc_table() %>%
+  kable()
+```
+:::
+:::::
+
+@tbl-desc-all summarizes the numeric variables across all 100 participants. On average, participants reported a math phobia score of $3.31$ ($\text{SD} = 2.44$, range $0\text{–}10$) and had completed $1.38$ prior math courses ($\text{SD} = 1.25$) While all other variables have complete data, `mathquiz` contains 15 missing observations ($N = 85$, $\text{Mean} = 29.07$, $\text{SD} = 9.48$). Comparing @tbl-desc-male and @tbl-desc-female allows side-by-side inspection of how baseline heart rate, anxiety, phobia, and quiz scores differ between male and female subgroups.
+
+::: panel-tabset
+### Start Panel
+Choose if you want to view *Option 1* or *Option 2*, please.
+
+I kindly ask you not to view both.
+
+
+### Option 1
+```{r}
+#| label: fig-gender-phobia
+#| fig-cap: "Distribution and Correlation of Math Phobia Scores by Gender"
+
+# Point-biserial correlation between numeric gender code and math phobia
+cor_gender_phobia <- cor.test(as.numeric(sara$gender), sara$phobia)
+
+ggplot(sara, aes(x = gender, y = phobia, fill = gender)) +
+  geom_boxplot(alpha = 0.7, outlier.shape = NA, show.legend = FALSE) +
+  geom_jitter(width = 0.15, alpha = 0.6, color = "#2B2D42") +
+  stat_summary(fun = mean, geom = "point", shape = 18, size = 4, color = "#D90429") +
+  scale_fill_manual(values = c("Female" = "#E07A5F", "Male" = "#3D405B")) +
+  labs(
+    title = "Math Phobia Levels by Gender",
+    subtitle = sprintf(
+      "Point-biserial r = %.2f, p = %.3f (Red diamonds indicate group means)",
+      cor_gender_phobia$estimate, cor_gender_phobia$p.value
+    ),
+    x = "Gender",
+    y = "Math Phobia Score"
+  ) +
+  theme_minimal()
+```
+
+### <span style="color:green;">Option 2</span>
+![](pictures/eden1.jpg){fig-align="center"}
+:::
+
+### Assigned Conditions vs. Phobia Levels
+
+```{r}
+#| label: fig-cond-phobia
+#| fig-cap: "Distribution and Correlation of Phobia Levels Across Assigned Conditions"
+
+# Correlation test between numeric condition code and phobia level
+cor_res <- cor.test(as.numeric(sara$cond), sara$phobia)
+
+ggplot(sara, aes(x = cond, y = phobia, fill = cond)) +
+  geom_boxplot(alpha = 0.7, outlier.shape = NA, show.legend = FALSE) +
+  geom_jitter(width = 0.15, alpha = 0.6, color = "#2B2D42") +
+  stat_summary(fun = mean, geom = "point", shape = 18, size = 4, color = "#D90429") +
+  labs(
+    title = "Phobia Levels Across Assigned Experimental Conditions",
+    subtitle = sprintf(
+      "Pearson r = %.2f, p = %.3f",
+      cor_res$estimate, cor_res$p.value
+    ),
+    x = "Assigned Condition",
+    y = "Math Phobia Score"
+  ) +
+  theme_minimal()
+```
+
+Participants were evenly distributed across the four experimental conditions ($n = 25$ per condition). As shown in @fig-cond-phobia, baseline math phobia scores remain consistent across conditions, with virtually no correlation between assigned condition and phobia level ($r \approx 0.00, p > 0.90$), confirming that condition assignment was independent of initial math phobia.
+
+## Impact of Math Phobia on Statistics Quiz by Prior Math Courses
+
+```{r}
+#| results: hide
+#| echo: false
+model <- lm(statquiz ~ phobia + prevmath, data = sara)
+summary(model)
+sara %>%
+  mutate(
+    math_courses = ifelse(prevmath >= 3, "3+ courses", paste(prevmath, "course(s)"))
+  ) %>%
+  ggplot(aes(x = phobia, y = statquiz)) +
+  geom_jitter(width = 0.2, height = 0.2, alpha = 0.6, color = "#2C3E50") +
+  geom_smooth(method = "lm", se = TRUE, color = "#E74C3C") +
+  facet_wrap(~ math_courses) +
+  labs(
+    title = "Impact of Math Phobia on Statistics Quiz by Prior Math Courses",
+    x = "Math Phobia Score",
+    y = "Statistics Quiz Score"
+  ) +
+  theme_minimal()
+```
+
+To determine whether math phobia impacts statistics quiz performance among students with the same mathematical background, a linear model was fitted predicting score on a Statistics test from self-reported fear of mathematics while controlling for the number of prior math courses.
+
+As illustrated in the faceted regression plot above, higher math phobia is associated with lower statistics quiz scores even when comparing participants with identical prior math coursework. Controlling for the number of prior math courses isolates the unique negative effect of math phobia on statistics test outcomes from differences in formal mathematical preparation.
+
+## Summary
+
+- **Sample Composition & Grouping**: The cohort is 57% female ($n = 57$) and 43% male ($n = 43$), spanning five academic disciplines—Psychology (29%), Medicine (25%), Biology (21%), Sociology (15%), and Economics (10%).
+
+- Participants were assigned equally across four experimental conditions (25 per group), with baseline math phobia distributed evenly across those groups ($r \approx 0.00$).
+
+- **Academic & Phobia Profile**: 
+  - *Fear of mathematics* scores average $3.31$ ($\text{SD} = 2.44$, scale $0\text{–}10$), while participants completed an average of $1.38$ prior math courses ($\text{SD} = 1.25$, range $0\text{–}6$). 
+  - *Statistics quiz* scores average $6.86$ ($\text{SD} = 1.70$, range $1\text{–}10$), and math quiz scores average $29.07$ ($\text{SD} = 9.48$, range $9\text{–}49$, with 15 missing entries).
+
+- **Physiological & Anxiety Measures**: Baseline heart rate ($\text{Mean} = 72.27\text{ bpm}$) and baseline anxiety ($\text{Mean} = 18.43$) both rise slightly prior to testing ($\text{hr\_pre} = 73.85$, $\text{anx\_pre} = 19.58$) before settling post-test ($\text{hr\_post} = 72.80$, $\text{anx\_post} = 19.40$).
+
+- **Key Statistical Patterns**: 
+  - Math and statistics quiz scores show a *moderate positive association* ($r = 0.51$), whereas pre-test anxiety alone has virtually no linear correlation with statistics quiz results ($r = -0.01$). 
+  - However, controlling for prior math coursework reveals a *negative relationship between math phobia and statistics quiz performance* among peers with equivalent mathematical backgrounds.
+  
+  
+This findings are supported by a plethora of studies [@betz1978prevalence; @haynes2004differential; @andrews2015effects].
+
+The negative effects of mathematics are also supported by the @fig-ceaser-1 and @fig-ceaser-2.\
+This cat was shown a Linear Algebra textbook. 
+
+::: {#fig-ceaser layout-ncol=2}
+
+![Before](pictures/ceaser1.jpeg){#fig-ceaser-1}
+
+![After](pictures/ceaser2.jpeg){#fig-ceaser-2}
+
+Ceaser v/s a Linear Algebra textbook.
+:::

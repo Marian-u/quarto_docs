@@ -1,0 +1,102 @@
+@font-face {
+  font-family: "Dyslexic";
+  src: url("OpenDyslexic-Regular.otf") format("opentype");
+  font-weight: normal;
+  font-style: normal;
+}
+
+table, table th, table td {
+  font-family: "Dyslexic", sans-serif;
+}
+
+
+
+
+#slides-everythingwithreveal
+
+.reveal {
+  font-size: 32px;
+}
+
+.reveal .small {
+  font-size: 26px;
+}
+
+.reveal .smaller {
+  font-size: 22px;
+}
+
+.reveal .smallest {
+  font-size: 18px;
+}
+
+.reveal pre {
+  font-size: 22px;
+}
+
+.reveal pre code {
+  color: #216D6E;
+}
+
+.reveal .small-code pre {
+  font-size: 16px;
+}
+
+.reveal .large-code pre {
+  font-size: 26px;
+}
+
+summary {
+    font-size: 22px;
+}
+
+.reveal .cell-output-error pre code {
+  color: #FF2244 !important;
+  font-style: italic;
+  font-size: 110%;
+}
+
+pre code.sourceCode {
+    background-color: #EEEEFF !important; 
+    padding: 0.2em;
+    border-radius: 5px;
+}
+span.co {
+    color: #999999 !important;
+    font-style: italic !important;
+}
+span.fu {
+    color: darkblue !important;
+}
+
+.reveal a {
+  color: #760000;
+  background-color: #ffeeee;
+  border-radius: 3px;
+  
+}
+
+.reveal ::selection {
+    background-color: #760000 !important;
+    color: white;
+}
+#tbl-desc-male table,
+#tbl-desc-female table {
+  width: auto !important;
+  font-size: 0.65rem !important;
+  line-height: 1.1 !important;
+}
+
+#tbl-desc-male th,
+#tbl-desc-male td,
+#tbl-desc-female th,
+#tbl-desc-female td {
+  padding: 2px 4px !important;
+  white-space: nowrap;
+}
+
+#tbl-desc-male th,
+#tbl-desc-female th {
+  background-color: #80cc99 !important;
+  color: #000000;
+}
