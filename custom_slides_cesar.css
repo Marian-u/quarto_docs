@@ -1,0 +1,67 @@
+@keyframes cycleColors {
+  0%   { color: #8d1db7; }
+  25%  { color: #f1fa8c; }
+  50%  { color: #3fdb19; }
+  75%  { color: #efb327; }
+  100% { color: #ff5555; }
+}
+
+.reveal .color-cycle {
+  animation: cycleColors 1s infinite linear !important;
+  font-weight: bold !important;
+  display: inline-block;
+}
+
+
+
+
+@keyframes cycleColors {
+  0%   { color: #8d1db7; }
+  25%  { color: #f1fa8c; }
+  50%  { color: #3fdb19; }
+  75%  { color: #efb327; }
+  100% { color: #ff5555; }
+}
+
+.reveal .color-cycle {
+  animation: cycleColors 1s infinite linear !important;
+  font-weight: bold !important;
+  display: inline-block;
+}
+
+.reveal pre code {
+  max-height: 600px !important;
+  font-size: 24px !important;
+}
+
+
+
+@keyframes SlideSOl {
+  33%   { color: #1a57e3; }
+  34%   { color: #ffc000; }
+  100%  { color: #ff0101; }
+  
+}
+
+.reveal .color-cycle {
+  animation: cycleColors 1s infinite linear !important;
+  font-weight: bold !important;
+  display: inline-block;
+}
+
+
+
+
+@keyframes cycleColors {
+  0%   { color: #8d1db7; }
+  25%  { color: #f1fa8c; }
+  50%  { color: #3fdb19; }
+  75%  { color: #efb327; }
+  100% { color: #ff5555; }
+}
+
+.reveal .color-cycle {
+  animation: cycleColors 1s infinite linear !important;
+  font-weight: bold !important;
+  display: inline-block;
+}
