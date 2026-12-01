@@ -313,7 +313,7 @@ That is his brain all the time. He is a very happy kitten.
 :::
 
 
-## Instead of maths, you can worry about him! {.unlisted .center background-color="#5eb30e"} 
+## Instead of maths, you can worry about him! {.polka-dots .unlisted .center background-color="#5eb30e"} 
 
 
 ## Supporting evidence {transition="fade" transition-speed="default" auto-animate=true}

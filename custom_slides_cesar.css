@@ -65,3 +65,15 @@
   font-weight: bold !important;
   display: inline-block;
 }
+
+
+
+.reveal .slide-background.polka-dots .slide-background-content {
+  background-color: #ff0000 !important;
+  background-image:
+    radial-gradient(#5eb30e 12px, transparent 13px),
+    radial-gradient(#5eb30e 12px, transparent 13px) !important;
+  background-size: 80px 80px !important;
+  background-position: 0 0, 40px 40px !important;
+  background-repeat: repeat !important;
+}
