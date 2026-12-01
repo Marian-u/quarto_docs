@@ -194,12 +194,12 @@ p3 <- ggplot(cardio_df, aes(x = Outcome, y = Risk, fill = Group)) +
 
 ## Introduction {transition="convex" transition-speed="slow" auto-animate=true}
 
-::: {.fragment}
-[Hello again!]{.color-cycle}
+::: {.fragment .incremental}
+- [Hello again!]{.color-cycle}
 :::
 
 ::: {.fragment}
-This is Cesar!
+- This is Cesar!
 :::
 
 :::{.fragment}
@@ -214,7 +214,23 @@ This is Cesar!
 That is his brain all the time. He is a very happy kitten.
 :::
 
-## Instead of maths, you can worry about him! {.unlisted .center}
+## {.unlisted .hidden}
+```{r}
+#| include: false
+
+polka_svg <- paste0(
+  '<svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" width="80" height="80">',
+  '<rect width="80" height="80" fill="#ff0000"/>',
+  '<circle cx="20" cy="20" r="10" fill="#5eb30e"/>',
+  '<circle cx="60" cy="60" r="10" fill="#5eb30e"/>',
+  '</svg>'
+)
+
+polka_bg <- paste0("data:image/svg+xml;utf8,", utils::URLencode(polka_svg, reserved = TRUE))
+```
+
+
+## Instead of maths, you can worry about him! {.unlisted .center #polka-slide}
 
 
 ## Supporting evidence {transition="fade" transition-speed="default" auto-animate=true}
@@ -471,3 +487,26 @@ function initStarBursts() {
 
 document.addEventListener('DOMContentLoaded', initStarBursts);
 </script>
+
+
+
+```{r}
+#| echo: false
+#| results: asis
+
+cat(sprintf(
+  '<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    const slides = Array.from(document.querySelectorAll(".reveal .slides section"));
+    const bgs = Array.from(document.querySelectorAll(".reveal .backgrounds .slide-background"));
+    const idx = slides.findIndex(s => s.id === "polka-slide");
+    if (idx !== -1 && bgs[idx]) {
+      bgs[idx].style.backgroundImage = \'url("%s")\';
+      bgs[idx].style.backgroundSize = "80px 80px";
+      bgs[idx].style.backgroundRepeat = "repeat";
+    }
+  });
+  </script>',
+  polka_bg
+))
+```
