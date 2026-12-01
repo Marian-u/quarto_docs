@@ -56,6 +56,7 @@ library(tidyr)
 library(ggplot2)
 library(knitr)
 
+
 sara <- read_excel("Sara_dataset.xls")
 sara_plot <- sara %>%
   mutate(
@@ -103,6 +104,97 @@ ggplot(sara_plot, aes(x = major, y = phobia, fill = major)) +
     plot.subtitle    = element_text(color = "#F1FA8C", size = 15)
   )
 ```
+
+
+## Extra data {.scrollable}
+::: {.fragment}
+
+```{r}
+#| label: tbl-desc-male
+#| tbl-cap: "Descriptive Statistics Filtered for Male Participants"
+
+library(readxl)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+sara <- read_excel("Sara_dataset.xls") %>%
+  mutate(
+    gender = factor(gender, levels = c(1, 2), labels = c("Female", "Male")),
+    major  = factor(
+      major,
+      levels = 1:5,
+      labels = c("Psychology", "Medicine", "Biology", "Sociology", "Economics")
+    ),
+    cond   = factor(cond, levels = 1:4, labels = paste("Condition", 1:4))
+  )
+
+
+make_desc_table <- function(df) {
+  num_vars <- df %>% select(where(is.numeric))
+  
+  data.frame(
+    Variable = names(num_vars),
+    N        = sapply(num_vars, function(x) sum(!is.na(x))),
+    Missing  = sapply(num_vars, function(x) sum(is.na(x))),
+    Mean     = round(sapply(num_vars, mean, na.rm = TRUE), 2),
+    SD       = round(sapply(num_vars, sd, na.rm = TRUE), 2),
+    Median   = round(sapply(num_vars, median, na.rm = TRUE), 2),
+    Min      = sapply(num_vars, min, na.rm = TRUE),
+    Max      = sapply(num_vars, max, na.rm = TRUE),
+    row.names = NULL
+  )
+}
+sara %>%
+  filter(gender == "Male") %>%
+  make_desc_table() %>%
+  kable()
+```
+:::
+::: {.fragment}
+```{r}
+#| label: tbl-desc-female
+#| tbl-cap: "Descriptive Statistics Filtered for Female Participants"
+library(readxl)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+sara %>%
+  filter(gender == "Female") %>%
+  make_desc_table() %>%
+  kable()
+```
+:::
+::: {.fragment}
+```{r}
+#| label: fig-gender-phobia
+#| fig-cap: "Distribution and Correlation of Math Phobia Scores by Gender"
+
+library(readxl)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+cor_gender_phobia <- cor.test(as.numeric(sara$gender), sara$phobia)
+
+ggplot(sara, aes(x = gender, y = phobia, fill = gender)) +
+  geom_boxplot(alpha = 0.7, outlier.shape = NA, show.legend = FALSE) +
+  geom_jitter(width = 0.15, alpha = 0.6, color = "#2B2D42") +
+  stat_summary(fun = mean, geom = "point", shape = 18, size = 4, color = "#D90429") +
+  scale_fill_manual(values = c("Female" = "#E07A5F", "Male" = "#3D405B")) +
+  labs(
+    title = "Math Phobia Levels by Gender",
+    subtitle = sprintf(
+      "Point-biserial r = %.2f, p = %.3f (Red diamonds indicate group means)",
+      cor_gender_phobia$estimate, cor_gender_phobia$p.value
+    ),
+    x = "Gender",
+    y = "Math Phobia Score"
+  ) +
+  theme_minimal()
+```
+:::
 
 ## Solutions  {.unlisted}
 ::: {.fragment}
